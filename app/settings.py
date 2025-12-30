@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Postgres(BaseModel):
-    url: PostgresDsn = "postgresql://user:password@localhost:5433/delivery_service"  # type: ignore
+    url: PostgresDsn = "postgresql+asyncpg://user:password@localhost:5433/delivery_service"  # type: ignore
     echo: bool = False
     echo_pool: bool = False
     pool_size: int = 50
