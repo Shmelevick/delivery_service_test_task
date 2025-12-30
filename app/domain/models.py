@@ -16,7 +16,7 @@ class IPackageType:
     type_name: Enum
 
 
-# Packages
+# Package
 
 
 @dataclass
@@ -29,23 +29,23 @@ class IPackage:
     weight: float
     type: IPackageType
     worth: Decimal
-    delivery_price: Decimal | None
+    delivery_price: Decimal | None = None
 
 
-@dataclass
-class IPackageCreate:
-    name: str
-    weight: float
-    type: IPackageType
-    worth: Decimal
+# @dataclass
+# class IPackageCreate:
+#     name: str
+#     weight: float
+#     type: IPackageType
+#     worth: Decimal
 
 
-@dataclass
-class IPackageRead:
-    # id: UUID
-    # user_session: UUID
-    name: str
-    weight: float
-    type: IPackageType
-    worth: Decimal
-    delivery_price: Decimal | None
+# @dataclass
+# class IPackageRead:
+#     # id: UUID
+#     # user_session: UUID
+#     name: str
+#     weight: float
+#     type: IPackageType
+#     worth: Decimal
+#     delivery_price: Decimal | None
