@@ -1,8 +1,8 @@
 """create packages table, create packages_types table
 
-Revision ID: 8200ef105181
+Revision ID: a2159548efcb
 Revises:
-Create Date: 2025-12-30 15:37:04.638182
+Create Date: 2025-12-31 01:55:17.854766
 
 """
 
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = "8200ef105181"
+revision: str = "a2159548efcb"
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -37,8 +37,8 @@ def upgrade() -> None:
     )
     op.create_table(
         "packages",
-        sa.Column("id", sa.UUID(), nullable=False),
-        sa.Column("user_session", sa.UUID(), nullable=False),
+        sa.Column("id", sa.Uuid(), nullable=False),
+        sa.Column("user_session", sa.Uuid(), nullable=False),
         sa.Column("name", sa.String(), nullable=False),
         sa.Column("weight", sa.Float(), nullable=False),
         sa.Column("type", sa.Integer(), nullable=False),
