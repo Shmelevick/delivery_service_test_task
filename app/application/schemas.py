@@ -1,30 +1,35 @@
+"""
+Данные pydantic схемы являются конкретной реализацией интерфейсов domain/models.
+Наш фреймворк (fastapi + pydantic) зависит от абстракции (domain/models)
+"""
+
 from decimal import Decimal
-from enum import Enum
 
 from pydantic import BaseModel
 
-from app.domain.models.package import PackageTypeEnum
+from app.domain.models import IPackageTypeEnum
 
-# Package types
+# Package type
 
 
 class PackageType(BaseModel):
     id: int
-    name: PackageTypeEnum
+    name: IPackageTypeEnum
+
+
+# Package
 
 
 class PackageCreate(BaseModel):
-    # id: UUID
-    # user_session: UUID
     name: str
     weight: float
-    type_id: int
+    type: PackageType
     worth: Decimal
 
 
 class PackageRead(BaseModel):
     name: str
     weight: float
-    type_id: int
+    type: PackageType
     worth: Decimal
-    delivery_price: Decimal
+    delivery_price: Decimal | None
