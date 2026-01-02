@@ -11,7 +11,7 @@ class IPackageRepository(ABC):
 
     @abstractmethod
     async def get_packages_by_user_session(
-        self, session  # TODO add sessoin
+        self, *args, **kwargs
     ):  # -> list[IPackageRead]:
         """
         Возвращает список посылок пользователя со всеми полями.
