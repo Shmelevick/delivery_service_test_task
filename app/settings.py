@@ -18,6 +18,11 @@ class Postgres(BaseModel):
     }
 
 
+class Cookie(BaseModel):
+    session_cookie_name: str = "session_id"
+    max_age: int = 10 * 24 * 60 * 60  # 10 дней
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env",),  # TODO add base dir
@@ -27,6 +32,7 @@ class Settings(BaseSettings):
     )
 
     db: Postgres = Postgres()
+    cookie: Cookie = Cookie()
 
 
 settings = Settings()
