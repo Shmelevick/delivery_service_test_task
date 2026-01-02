@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from app.domain.models import IPackageTypeEnum
+from app.domain.models import IPackageType, IPackageTypeEnum
 
 
 class IPackageRepository(ABC):
@@ -29,7 +29,9 @@ class IPackageRepository(ABC):
 
 class IPackageTypeRepository(ABC):
     @abstractmethod
-    async def get_package_type(self) -> IPackageTypeEnum:  # TODO проверить корректность
+    async def get_all_package_types(
+        self,
+    ) -> list[IPackageType]:  # TODO проверить корректность
         """
         Возвращает все id типов посылок и сами типы.
         """

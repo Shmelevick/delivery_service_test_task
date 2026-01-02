@@ -17,7 +17,7 @@ from app.domain.models import IPackageTypeEnum
 
 class PackageType(BaseModel):
     id: int
-    name: IPackageTypeEnum
+    type_name: IPackageTypeEnum
 
 
 # Package
@@ -32,7 +32,7 @@ class PackageType(BaseModel):
 #     ):
 #         return domain_class(**self.model_dump())
 class PackageBase(BaseModel):
-    name: Annotated[str, Field(min_length=1, max_length=255, examples=["Сыры"])]
+    name: Annotated[str, Field(min_length=1, max_length=255, examples=["Наушники"])]
     weight: Annotated[
         float,
         Field(gt=0, description="Вес должен быть больше 0", examples=[150.32]),

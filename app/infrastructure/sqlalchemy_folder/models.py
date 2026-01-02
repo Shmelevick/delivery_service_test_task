@@ -46,4 +46,4 @@ class PackageTypeORM(Base):
     )
 
     def __repr__(self):
-        return f"{self.__class__.__name__}: <ID: {self.id}, {self.name}>"
+        return f"{self.__class__.__name__}: <ID: {self.id}, {self.type_name}>"

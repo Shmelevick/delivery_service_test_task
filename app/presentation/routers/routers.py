@@ -4,20 +4,24 @@ Pydantic модели преобразуются в чистые domain моде
 В остальных слоях работаем с domain моделями.
 """
 
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Sequence
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from loguru import logger
 
 from app.application.package_service import PackageService
-from app.application.schemas import PackageCreate, PackageRead
+from app.application.package_types_service import PackageTypesService
+from app.application.schemas import PackageCreate, PackageRead, PackageType
 from app.application.user_service import (
     get_or_create_session_id,
     get_session_id_or_none,
 )
 from app.domain.models import IPackageCreate
-from app.presentation.dependencies import get_package_service
+from app.infrastructure.sqlalchemy_folder.package_types_repository import (
+    get_sqlalchemy_package_types_repo,
+)
+from app.presentation.dependencies import get_package_service, get_package_types_service
 from app.presentation.package_filters import FilterDep
 from app.presentation.pagination import Pagination, PaginationDep
 
@@ -45,7 +49,7 @@ async def create_package(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from e
 
 
-@router.get("/")
+@router.get("/", response_model=list[PackageRead] | None)
 async def list_packages(
     pagination: PaginationDep,
     filtration: FilterDep,
@@ -62,13 +66,16 @@ async def list_packages(
     )
 
 
-@router.get("/{package_id}")
+@router.get("/types", response_model=list[PackageType])
+async def list_package_types(
+    package_types_service: PackageTypesService = Depends(get_package_types_service),
+):
+    return await package_types_service.get_all_package_types_service()
+
+
+@router.get("/{package_id}", response_model=PackageRead)
 async def get_package_by_id(
     package_id: Annotated[UUID, Path(..., description="ID посылки в формате UUID")],
     package_service: PackageService = Depends(get_package_service),
 ):
     return await package_service.get_package_by_id_service(package_id)
-
-
-@router.get("/types")
-async def list_package_types(a: Literal[1, 2, 3]): ...

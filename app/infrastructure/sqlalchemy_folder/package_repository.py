@@ -99,5 +99,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         return self._orm_to_domain(package) if package is not None else None
 
 
-async def get_sqlalchemy_repo(session: Annotated[AsyncSession, Depends(get_session)]):
+async def get_sqlalchemy_package_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+):
     return SQLAlchemyPackageRepo(session)
