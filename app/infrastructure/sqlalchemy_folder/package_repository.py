@@ -84,7 +84,6 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         orm_packages = result.all()
 
         logger.debug("orm_packages: {}", orm_packages)
-        # Сейчас сделаем сразу в pydantic, но это нарушает архитектурные правила
         return [self._orm_to_domain(p) for p in orm_packages]
 
     async def get_package_by_id(self, package_id: UUID):  # -> IPackageRead | None:
@@ -92,7 +91,12 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         Возвращает данные о посылке по ее id.
 
         """
-        stmt = select(PackageORM).where(PackageORM.id == package_id)
+        stmt = (
+            select(PackageORM)
+            .options(joinedload(PackageORM.package_type))
+            .where(PackageORM.id == package_id)
+        )
+        logger.info("stmt: {}", stmt)
         package = await self.db_session.scalar(stmt)
         logger.info("package: {}", package)
         return self._orm_to_domain(package) if package is not None else None
