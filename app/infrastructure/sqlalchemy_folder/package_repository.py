@@ -94,7 +94,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         """
         stmt = select(PackageORM).where(PackageORM.id == package_id)
         package = await self.db_session.scalar(stmt)
-        logger.info("res: {}", package)
+        logger.info("package: {}", package)
         return self._orm_to_domain(package) if package is not None else None
 
 

@@ -75,4 +75,6 @@ async def get_package_by_id(
     package_id: Annotated[UUID, Path(..., description="ID посылки в формате UUID")],
     package_service: PackageService = Depends(get_package_service),
 ):
-    return await package_service.get_package_by_id_service(package_id)
+    if package := await package_service.get_package_by_id_service(package_id):
+        return package
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
