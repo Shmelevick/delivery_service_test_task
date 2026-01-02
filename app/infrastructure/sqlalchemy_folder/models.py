@@ -29,6 +29,9 @@ class PackageORM(Base):
         "PackageTypeORM", back_populates="package"
     )
 
+    def __repr__(self):
+        return f"{self.__class__.__name__}: <ID: {self.id}, {self.name}>"
+
 
 class PackageTypeORM(Base):
     __tablename__ = "package_types"
@@ -41,3 +44,6 @@ class PackageTypeORM(Base):
     package: Mapped["PackageORM"] = relationship(
         "PackageORM", back_populates="package_type"
     )
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}: <ID: {self.id}, {self.name}>"
