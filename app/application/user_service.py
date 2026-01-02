@@ -1,9 +1,48 @@
 from uuid import UUID, uuid4
 
-from fastapi import Request
+import loguru
+from fastapi import Request, Response
+from loguru import logger
+
+from app.settings import settings
+
+COOKIE_NAME = settings.cookie.session_cookie_name
 
 
-def read_or_create_user_session(request: Request) -> UUID:
-    if existing_session := getattr(request.state, "session_id", None):
-        return existing_session
-    return uuid4()
+def get_session_id_or_none(request: Request) -> UUID | None:
+    session_val = request.cookies.get(COOKIE_NAME)
+
+    try:
+        res = UUID(session_val)
+        logger.success("Значение в куки: {}", res)
+        return res
+    except (ValueError, SyntaxError, AttributeError) as e:
+        logger.warning(
+            "Ошибка с кукой пользователя! Кука: {} Ошибка: {}", session_val, e
+        )
+    except Exception as e:
+        logger.error("Непредвиденная ошибка! {}", e)
+
+
+def get_or_create_session_id(request: Request, response: Response) -> UUID:
+    """
+    Зависимость, которая достает ID сессии из кук или создает и добавляет новую.
+    """
+    max_age = settings.cookie.max_age
+    # logger.debug("Куки: имя - {}, свежесть: {}", cookie_name, max_age) #TODO удалить
+
+    if session_id := get_session_id_or_none(request):
+        logger.success("Нашли куку в запросе: {}", session_id)
+        return session_id
+
+    new_session_id = uuid4()
+
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=str(new_session_id),
+        max_age=max_age,
+        httponly=True,
+        samesite="lax",
+    )
+
+    return new_session_id
