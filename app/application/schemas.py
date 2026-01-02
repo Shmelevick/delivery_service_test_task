@@ -8,10 +8,9 @@ from typing import Annotated, Literal, Type, TypeVar
 from uuid import UUID, uuid4
 
 from fastapi import Depends
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from app.application.user_service import read_or_create_user_session
-from app.domain.models import IPackage, IPackageTypeEnum
+from app.domain.models import IPackageTypeEnum
 
 # Package type
 
@@ -32,19 +31,30 @@ class PackageType(BaseModel):
 #         domain_class: Type[T],
 #     ):
 #         return domain_class(**self.model_dump())
-
-
-class PackageCreate(BaseModel):
-    id: Annotated[UUID, Field(default_factory=uuid4)]
-    name: Annotated[str, Field(min_length=1, max_length=255)]
-    weight: Annotated[float, Field(gt=0, description="Вес должен быть больше 0")]
+class PackageBase(BaseModel):
+    name: Annotated[str, Field(min_length=1, max_length=255, examples=["Сыры"])]
+    weight: Annotated[
+        float,
+        Field(gt=0, description="Вес должен быть больше 0", examples=[150.32]),
+        AfterValidator(lambda x: round(x, 2)),
+    ]
     type: Literal[1, 2, 3]
-    worth: Annotated[Decimal, Field(ge=0)]
+    worth: Annotated[
+        Decimal,
+        Field(ge=0, examples=["98.32"]),
+        AfterValidator(lambda x: round(x, 2)),
+    ]
 
 
-class PackageRead(BaseModel):
-    name: str
-    weight: float
-    type: PackageType
-    worth: Decimal
-    delivery_price: Decimal | None
+class PackageCreate(PackageBase):
+    pass
+
+
+class PackageRead(PackageBase):
+    id: UUID
+    delivery_price: Annotated[
+        Decimal | None,
+        Field(ge=0, examples=["12.54"]),
+        AfterValidator(lambda x: round(x, 2) if x is not None else x),
+    ]
+    model_config = ConfigDict(from_attributes=True)
