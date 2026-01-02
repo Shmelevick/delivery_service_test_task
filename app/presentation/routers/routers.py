@@ -4,10 +4,10 @@ Pydantic модели преобразуются в чистые domain моде
 В остальных слоях работаем с domain моделями.
 """
 
-from typing import Annotated, Literal, Sequence
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Path, status
 from loguru import logger
 
 from app.application.package_service import PackageService
@@ -18,12 +18,9 @@ from app.application.user_service import (
     get_session_id_or_none,
 )
 from app.domain.models import IPackageCreate
-from app.infrastructure.sqlalchemy_folder.package_types_repository import (
-    get_sqlalchemy_package_types_repo,
-)
 from app.presentation.dependencies import get_package_service, get_package_types_service
 from app.presentation.package_filters import FilterDep
-from app.presentation.pagination import Pagination, PaginationDep
+from app.presentation.pagination import PaginationDep
 
 router = APIRouter(prefix="/packages", tags=["Packages"])
 

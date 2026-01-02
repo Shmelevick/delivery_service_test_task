@@ -4,7 +4,6 @@ from fastapi import Depends
 
 from app.application.package_service import PackageService
 from app.application.package_types_service import PackageTypesService
-from app.domain.repositories import IPackageRepository
 from app.infrastructure.sqlalchemy_folder.package_repository import (
     get_sqlalchemy_package_repo,
 )

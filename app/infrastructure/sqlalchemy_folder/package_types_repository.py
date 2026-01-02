@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing_extensions import Annotated
 
-from app.domain.models import IPackageType, IPackageTypeEnum
+from app.domain.models import IPackageType
 from app.domain.repositories import IPackageTypeRepository
 from app.infrastructure.db import get_session
 from app.infrastructure.sqlalchemy_folder.models import PackageTypeORM

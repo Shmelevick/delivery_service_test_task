@@ -8,7 +8,6 @@ from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.application.schemas import PackageRead
 from app.domain.models import IPackageFull
 from app.domain.repositories import IPackageRepository
 from app.infrastructure.db import get_session

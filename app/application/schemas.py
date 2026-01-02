@@ -4,10 +4,9 @@
 """
 
 from decimal import Decimal
-from typing import Annotated, Literal, Type, TypeVar
-from uuid import UUID, uuid4
+from typing import Annotated, Literal
+from uuid import UUID
 
-from fastapi import Depends
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.domain.models import IPackageTypeEnum

@@ -1,5 +1,4 @@
 import dataclasses
-import uuid
 from uuid import UUID, uuid4
 
 from app.domain.models import IPackageCreate, IPackageFull

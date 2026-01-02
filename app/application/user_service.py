@@ -1,6 +1,5 @@
 from uuid import UUID, uuid4
 
-import loguru
 from fastapi import Request, Response
 from loguru import logger
 
@@ -32,7 +31,6 @@ def get_or_create_session_id(request: Request, response: Response) -> UUID:
     # logger.debug("Куки: имя - {}, свежесть: {}", cookie_name, max_age) #TODO удалить
 
     if session_id := get_session_id_or_none(request):
-        logger.success("Нашли куку в запросе: {}", session_id)
         return session_id
 
     new_session_id = uuid4()

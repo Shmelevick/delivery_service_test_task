@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from uuid import UUID
 
-from app.domain.models import IPackageType, IPackageTypeEnum
+from app.domain.models import IPackageType
 
 
 class IPackageRepository(ABC):
