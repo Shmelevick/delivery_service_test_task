@@ -19,25 +19,29 @@ class IPackageType:
 # Package
 
 
+# Abstract
 @dataclass
-class IPackage:
+class IPackageBase:
     """Все данные о посылке"""
 
-    id: UUID
     user_session: UUID
     name: str
     weight: float
     type: IPackageType
     worth: Decimal
+
+
+# Used
+
+
+@dataclass
+class IPackageCreate(IPackageBase): ...
+
+
+@dataclass
+class IPackageFull(IPackageBase):
+    id: UUID
     delivery_price: Decimal | None = None
-
-
-# @dataclass
-# class IPackageCreate:
-#     name: str
-#     weight: float
-#     type: IPackageType
-#     worth: Decimal
 
 
 # @dataclass
