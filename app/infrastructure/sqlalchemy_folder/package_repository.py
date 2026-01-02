@@ -8,7 +8,7 @@ from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from app.domain.models import IPackageFull
+from app.domain.models import IPackageFull, IPackageType
 from app.domain.repositories import IPackageRepository
 from app.infrastructure.db import get_session
 from app.infrastructure.sqlalchemy_folder.models import PackageORM
@@ -27,7 +27,9 @@ class SQLAlchemyPackageRepo(IPackageRepository):
             user_session=orm_model.user_session,
             name=orm_model.name,
             weight=orm_model.weight,
-            type=orm_model.type,
+            type=IPackageType(
+                orm_model.package_type.id, orm_model.package_type.type_name
+            ),
             worth=orm_model.worth,
             delivery_price=orm_model.delivery_price,
         )

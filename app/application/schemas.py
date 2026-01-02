@@ -21,15 +21,7 @@ class PackageType(BaseModel):
 
 # Package
 
-# T = TypeVar("T", IPackage, IPackageCreate, IPackageRead)
 
-
-# class PackageBase(BaseModel):
-#     def to_dataclass(
-#         self,
-#         domain_class: Type[T],
-#     ):
-#         return domain_class(**self.model_dump())
 class PackageBase(BaseModel):
     name: Annotated[str, Field(min_length=1, max_length=255, examples=["Наушники"])]
     weight: Annotated[
@@ -37,7 +29,7 @@ class PackageBase(BaseModel):
         Field(gt=0, description="Вес должен быть больше 0", examples=[150.32]),
         AfterValidator(lambda x: round(x, 2)),
     ]
-    type: Literal[1, 2, 3]
+    type: PackageType
     worth: Annotated[
         Decimal,
         Field(ge=0, examples=["98.32"]),
@@ -46,7 +38,7 @@ class PackageBase(BaseModel):
 
 
 class PackageCreate(PackageBase):
-    pass
+    type: int = Field(..., description="ID типа (1, 2 или 3)", examples=[1])
 
 
 class PackageRead(PackageBase):
