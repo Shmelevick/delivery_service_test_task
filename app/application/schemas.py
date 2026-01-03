@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, AliasPath, BaseModel, ConfigDict, Field
 
 from app.domain.models import IPackageTypeEnum
 
@@ -49,3 +49,6 @@ class PackageRead(PackageBase):
         AfterValidator(lambda x: round(x, 2) if x is not None else x),
     ]
     model_config = ConfigDict(from_attributes=True)
+    type: Annotated[
+        IPackageTypeEnum, Field(validation_alias=AliasPath("type", "type_name"))
+    ]
