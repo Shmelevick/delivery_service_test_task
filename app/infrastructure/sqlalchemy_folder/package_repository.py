@@ -32,7 +32,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
                 orm_model.package_type.id, orm_model.package_type.type_name
             ),
             content_price_usd=orm_model.content_price_usd,
-            delivery_price=orm_model.delivery_price,
+            delivery_price_rub=orm_model.delivery_price,
         )
 
     def _domain_to_orm(self, domain_model: IPackageFull):
@@ -71,9 +71,9 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         # Filter by whether delivery is calculated
         if filtration.filter_by_calc_delivery is not None:
             if filtration.filter_by_calc_delivery:
-                stmt = stmt.where(PackageORM.delivery_price.is_not(None))
+                stmt = stmt.where(PackageORM.delivery_price_rub.is_not(None))
             else:
-                stmt = stmt.where(PackageORM.delivery_price.is_(None))
+                stmt = stmt.where(PackageORM.delivery_price_rub.is_(None))
 
         # Filter by type
         if filtration.filter_by_type is not None:
@@ -113,7 +113,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
     #     stmt = (
     #         update(PackageORM)
     #         .where(PackageORM.id == package_id)
-    #         .values(delivery_price=delivery_cost)
+    #         .values(delivery_price_rub=delivery_cost)
     #         .returning(PackageORM)
     #     )
     #     # TODO
@@ -121,18 +121,19 @@ class SQLAlchemyPackageRepo(IPackageRepository):
     async def bulk_update_delivery_prices(self, usd_to_rub: Decimal):
         stmt = (
             update(PackageORM)
-            .where(PackageORM.delivery_price == None)
+            .where(PackageORM.delivery_price_rub == None)
             .values(
-                delivery_price=(
+                delivery_price_rub=(
                     (PackageORM.weight * 0.5 + PackageORM.content_price_usd * 0.01)
                     * usd_to_rub
                 )
             )
         )
 
-        await self.db_session.execute(stmt)
+        result = await self.db_session.execute(stmt)
         await self.db_session.commit()
-        logger.info("Добавили всем посылкам стоимость")
+        count = result.rowcount
+        logger.info("Добавили стоимость доставки {} посылкам", count)
 
 
 async def get_sqlalchemy_package_repo(

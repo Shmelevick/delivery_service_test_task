@@ -21,7 +21,7 @@ class PackageORM(Base):
     content_price_usd: Mapped[Decimal] = mapped_column(
         Numeric(precision=10, scale=2), nullable=False
     )
-    delivery_price: Mapped[Decimal] = mapped_column(
+    delivery_price_rub: Mapped[Decimal] = mapped_column(
         Numeric(precision=10, scale=2), nullable=True
     )
 

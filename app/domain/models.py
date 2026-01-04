@@ -41,7 +41,7 @@ class IPackageCreate(IPackageBase): ...
 @dataclass
 class IPackageFull(IPackageBase):
     id: UUID
-    delivery_price: Decimal | None = None
+    delivery_price_rub: Decimal | None = None
 
 
 # @dataclass
@@ -52,4 +52,4 @@ class IPackageFull(IPackageBase):
 #     weight: float
 #     type: IPackageType
 #     content_price_usd: Decimal
-#     delivery_price: Decimal | None
+#     delivery_price_rub: Decimal | None

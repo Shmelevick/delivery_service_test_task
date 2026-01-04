@@ -73,7 +73,9 @@ def upgrade() -> None:
         sa.Column(
             "content_price_usd", sa.Numeric(precision=10, scale=2), nullable=False
         ),
-        sa.Column("delivery_price", sa.Numeric(precision=10, scale=2), nullable=True),
+        sa.Column(
+            "delivery_price_rub", sa.Numeric(precision=10, scale=2), nullable=True
+        ),
         sa.ForeignKeyConstraint(
             ["type"],
             ["package_types.id"],
