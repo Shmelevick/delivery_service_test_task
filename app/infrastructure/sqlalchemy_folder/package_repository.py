@@ -132,7 +132,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
 
         result = await self.db_session.execute(stmt)
         await self.db_session.commit()
-        count = result.rowcount
+        count = result.rowcount  # type: ignore
         logger.info("Добавили стоимость доставки {} посылкам", count)
 
 
