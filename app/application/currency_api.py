@@ -10,7 +10,7 @@ async def get_current_ex_rate() -> Decimal | None:
     async with AsyncClient() as client:
         try:
             logger.info("Попытка получить курс валюты...")
-            response = await client.get(settings.ex_api.url)
+            response = await client.get(settings.ex_api.url, timeout=10.0)
             response.raise_for_status()
 
             data = response.json()
