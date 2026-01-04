@@ -23,6 +23,14 @@ class Cookie(BaseModel):
     max_age: int = 10 * 24 * 60 * 60  # 10 дней
 
 
+class CeleryService(BaseModel):
+    CELERY_BROKER_URL: str = "amqp://guest:guest@localhost:5672//"
+
+
+class ExchangeAPI(BaseModel):
+    url: str = "https://www.cbr-xml-daily.ru/daily_json.js"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env",),  # TODO add base dir
@@ -33,6 +41,8 @@ class Settings(BaseSettings):
 
     db: Postgres = Postgres()
     cookie: Cookie = Cookie()
+    celery: CeleryService = CeleryService()
+    ex_api: ExchangeAPI = ExchangeAPI()
 
 
 settings = Settings()
