@@ -2,11 +2,13 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
+from app.presentation.routers.debug import router as debug_router
 from app.presentation.routers.routers import router as package_router
 
 app = FastAPI(title="Сервис доставки")
 
 app.include_router(package_router)
+app.include_router(debug_router)
 
 
 @app.get("/", response_class=HTMLResponse)

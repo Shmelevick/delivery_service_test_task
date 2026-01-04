@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from decimal import Decimal
 from uuid import UUID
 
 from app.domain.models import IPackageType
@@ -23,6 +24,30 @@ class IPackageRepository(ABC):
         """
         Возвращает данные о посылке по ее id.
 
+        """
+        pass
+
+    # @abstractmethod
+    # async def count_delivery_price_by_id(self, id: UUID):
+    #     """
+    #     Считает стоимость доставки посылки по ее ID
+
+    #     """
+    #     pass
+
+    # @abstractmethod
+    # async def insert_package_delivery_cost(
+    #     self, package_id: UUID, delivery_cost: Decimal
+    # ):
+    #     """
+    #     Добавляет в таблицу стоимость доставки
+    #     """
+    #     pass
+
+    @abstractmethod
+    async def bulk_update_delivery_prices(self, usd_to_rub: Decimal):
+        """
+        Добавляет в таблицу стоимость доставки
         """
         pass
 

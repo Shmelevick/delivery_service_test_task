@@ -1,6 +1,10 @@
 import dataclasses
+from decimal import Decimal
 from uuid import UUID, uuid4
 
+from loguru import logger
+
+from app.application.currency_api import get_current_ex_rate
 from app.domain.models import IPackageCreate, IPackageFull
 from app.domain.repositories import IPackageRepository
 from app.presentation.package_filters import PackageFilter
@@ -28,7 +32,30 @@ class PackageService:
             session, pagination, filtration
         )
 
-    async def get_package_by_id_service(
-        self, package_id: UUID
-    ):  # -> IPackageRead | None:
+    async def get_package_by_id_service(self, package_id: UUID) -> IPackageFull | None:
         return await self.package_repo.get_package_by_id(package_id)
+
+    async def bulk_update_delivery_prices_service(self):
+        if usd_to_rub := await get_current_ex_rate():
+            await self.package_repo.bulk_update_delivery_prices(usd_to_rub)
+
+    # async def count_delivery_price(self, package_id: UUID):
+    #     """
+    #     Считает стоимость доставки по id и записывает результат в БД
+    #     """
+    #     current_ex_rate = await get_current_ex_rate()
+    #     if not current_ex_rate:
+    #         return
+
+    #     if package := await self.get_package_by_id_service(package_id):
+    #         delivery_cost = (
+    #             Decimal(package.weight) * Decimal("0.5") + package.content_price_usd * Decimal(0.01)
+    #         ) * current_ex_rate
+
+    #         logger.debug("Получили стоимость доставки: {}", delivery_cost)
+
+    #         await self.package_repo.insert_package_delivery_cost(
+    #             package_id, delivery_cost
+    #         )
+    #     logger.error("По указанному id нет посылок: {}", package_id)
+    #     return
