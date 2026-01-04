@@ -1,29 +1,63 @@
+from contextlib import asynccontextmanager
+from functools import partial
 from typing import AsyncGenerator
 
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from fastapi import Depends
+from sqlalchemy import NullPool
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.pool import NullPool
 
 from app.settings import settings
 
+# Fastapi
+
 engine = create_async_engine(
     url=str(settings.db.url),
-    echo=settings.db.echo,
-    echo_pool=settings.db.echo_pool,
     pool_size=settings.db.pool_size,
     max_overflow=settings.db.max_overflow,
+    echo=settings.db.echo,
+    echo_pool=settings.db.echo_pool,
 )
 
 session_factory = async_sessionmaker(
-    bind=engine,
-    autoflush=False,
-    autocommit=False,
-    expire_on_commit=False,
+    bind=engine, expire_on_commit=False, autoflush=False
 )
 
 
 async def get_session() -> AsyncGenerator[AsyncSession, None]:
     async with session_factory() as session:
-        yield session
+        try:
+            yield session
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()
 
 
-async def dispose_engine() -> None:
-    await engine.dispose()
+# Worker
+
+worker_engine = create_async_engine(
+    url=str(settings.db.url),
+    poolclass=NullPool,
+)
+worker_session_factory = async_sessionmaker(
+    bind=worker_engine, expire_on_commit=False, autoflush=False
+)
+
+
+@asynccontextmanager
+async def get_worker_session() -> AsyncGenerator[AsyncSession, None]:
+    async with worker_session_factory() as session:
+        try:
+            yield session
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()
