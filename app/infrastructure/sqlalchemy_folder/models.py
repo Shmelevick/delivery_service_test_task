@@ -18,7 +18,7 @@ class PackageORM(Base):
     name: Mapped[str] = mapped_column(nullable=False)
     weight: Mapped[float] = mapped_column(Float, nullable=False)
     type: Mapped[int] = mapped_column(ForeignKey("package_types.id"), nullable=False)
-    worth: Mapped[Decimal] = mapped_column(
+    content_price_usd: Mapped[Decimal] = mapped_column(
         Numeric(precision=10, scale=2), nullable=False
     )
     delivery_price: Mapped[Decimal] = mapped_column(

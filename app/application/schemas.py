@@ -30,7 +30,7 @@ class PackageBase(BaseModel):
         AfterValidator(lambda x: round(x, 2)),
     ]
     type: PackageType
-    worth: Annotated[
+    content_price_usd: Annotated[
         Decimal,
         Field(ge=0, examples=["98.32"]),
         AfterValidator(lambda x: round(x, 2)),

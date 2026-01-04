@@ -1,10 +1,11 @@
 import dataclasses
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends
 from loguru import logger
-from sqlalchemy import insert, select
+from sqlalchemy import insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -30,7 +31,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
             type=IPackageType(
                 orm_model.package_type.id, orm_model.package_type.type_name
             ),
-            worth=orm_model.worth,
+            content_price_usd=orm_model.content_price_usd,
             delivery_price=orm_model.delivery_price,
         )
 
@@ -102,6 +103,36 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         package = await self.db_session.scalar(stmt)
         logger.info("package: {}", package)
         return self._orm_to_domain(package) if package is not None else None
+
+    # async def insert_package_delivery_cost(
+    #     self, package_id: UUID, delivery_cost: Decimal
+    # ):
+    #     """
+    #     Добавляет в таблицу стоимость доставки
+    #     """
+    #     stmt = (
+    #         update(PackageORM)
+    #         .where(PackageORM.id == package_id)
+    #         .values(delivery_price=delivery_cost)
+    #         .returning(PackageORM)
+    #     )
+    #     # TODO
+
+    async def bulk_update_delivery_prices(self, usd_to_rub: Decimal):
+        stmt = (
+            update(PackageORM)
+            .where(PackageORM.delivery_price == None)
+            .values(
+                delivery_price=(
+                    (PackageORM.weight * 0.5 + PackageORM.content_price_usd * 0.01)
+                    * usd_to_rub
+                )
+            )
+        )
+
+        await self.db_session.execute(stmt)
+        await self.db_session.commit()
+        logger.info("Добавили всем посылкам стоимость")
 
 
 async def get_sqlalchemy_package_repo(

@@ -28,7 +28,7 @@ class IPackageBase:
     name: str
     weight: float
     type: IPackageType
-    worth: Decimal
+    content_price_usd: Decimal
 
 
 # Used
@@ -51,5 +51,5 @@ class IPackageFull(IPackageBase):
 #     name: str
 #     weight: float
 #     type: IPackageType
-#     worth: Decimal
+#     content_price_usd: Decimal
 #     delivery_price: Decimal | None
