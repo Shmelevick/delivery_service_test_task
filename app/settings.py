@@ -25,7 +25,7 @@ class Cookie(BaseModel):
 
 class CeleryService(BaseModel):
     celery_broker_url: str = "amqp://guest:guest@localhost:5672//"
-    beat_schedule = 5 * 60  # 5 минут
+    beat_schedule: int = 5 * 60  # 5 минут
 
 
 class ExchangeAPI(BaseModel):
