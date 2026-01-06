@@ -57,7 +57,7 @@ async def list_packages(
     Можно добавить сортировку
     """
     if user_session is None:
-        return HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     return await package_service.get_packages_by_user_session_service(
         user_session, pagination, filtration
     )
