@@ -3,13 +3,17 @@ from uuid import UUID, uuid4
 from fastapi import Request, Response
 from loguru import logger
 
-from app.settings import settings
+from app.settings import get_settings
+
+settings = get_settings()
 
 COOKIE_NAME = settings.cookie.session_cookie_name
 
 
 def get_session_id_or_none(request: Request) -> UUID | None:
-    session_val = request.cookies.get(COOKIE_NAME)
+    if (session_val := request.cookies.get(COOKIE_NAME)) is None:
+        logger.debug("Куки нет")
+        return None
 
     try:
         res = UUID(session_val)
@@ -19,8 +23,13 @@ def get_session_id_or_none(request: Request) -> UUID | None:
         logger.warning(
             "Ошибка с кукой пользователя! Кука: {} Ошибка: {}", session_val, e
         )
-    except Exception as e:
-        logger.error("Непредвиденная ошибка! {}", e)
+    except TypeError as e:
+        logger.error(
+            "Ошибка типа: {}. Кука: {}, type: {}",
+            e,
+            request.cookies,
+            type(session_val),
+        )
 
 
 def get_or_create_session_id(request: Request, response: Response) -> UUID:

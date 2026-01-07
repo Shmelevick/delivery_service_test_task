@@ -1,9 +1,12 @@
+import os
+from functools import lru_cache
+
 from pydantic import BaseModel, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Postgres(BaseModel):
-    url: PostgresDsn = "postgresql+asyncpg://user:password@localhost:5433/delivery_service"  # type: ignore
+    url: str = "postgresql+asyncpg://user:password@localhost:5433/delivery_service"  # type: ignore
     echo: bool = False
     echo_pool: bool = False
     pool_size: int = 50
@@ -24,11 +27,21 @@ class Cookie(BaseModel):
 
 
 class CeleryService(BaseModel):
-    CELERY_BROKER_URL: str = "amqp://guest:guest@localhost:5672//"
+    celery_broker_url: str = "amqp://guest:guest@localhost:5672//"
+    beat_schedule: int = 5 * 60  # 5 минут
 
 
 class ExchangeAPI(BaseModel):
     url: str = "https://www.cbr-xml-daily.ru/daily_json.js"
+    timeout: int = 10
+
+
+class RedisService(BaseModel):
+    host: str = "localhost"
+    port: int = 6379
+    ttl: int = 30 * 60  # 30 минут
+    exchange_key: str = "usd_to_rub"
+    decode_responses: bool = True
 
 
 class Settings(BaseSettings):
@@ -43,6 +56,9 @@ class Settings(BaseSettings):
     cookie: Cookie = Cookie()
     celery: CeleryService = CeleryService()
     ex_api: ExchangeAPI = ExchangeAPI()
+    redis: RedisService = RedisService()
 
 
-settings = Settings()
+@lru_cache
+def get_settings():
+    return Settings()

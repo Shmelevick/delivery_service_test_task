@@ -44,9 +44,9 @@ class PackageCreate(PackageBase):
 class PackageRead(PackageBase):
     id: UUID
     delivery_price_rub: Annotated[
-        Decimal | None,
+        Decimal | str | None,
         Field(ge=0, examples=["12.54"]),
-        AfterValidator(lambda x: round(x, 2) if x is not None else x),
+        AfterValidator(lambda x: round(x, 2) if x is not None else "Не рассчитано"),
     ]
     model_config = ConfigDict(from_attributes=True)
     type: Annotated[

@@ -32,7 +32,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
                 orm_model.package_type.id, orm_model.package_type.type_name
             ),
             content_price_usd=orm_model.content_price_usd,
-            delivery_price_rub=orm_model.delivery_price,
+            delivery_price_rub=orm_model.delivery_price_rub,
         )
 
     def _domain_to_orm(self, domain_model: IPackageFull):
@@ -132,7 +132,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
 
         result = await self.db_session.execute(stmt)
         await self.db_session.commit()
-        count = result.rowcount
+        count = result.rowcount  # type: ignore
         logger.info("Добавили стоимость доставки {} посылкам", count)
 
 

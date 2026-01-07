@@ -27,23 +27,6 @@ class IPackageRepository(ABC):
         """
         pass
 
-    # @abstractmethod
-    # async def count_delivery_price_by_id(self, id: UUID):
-    #     """
-    #     Считает стоимость доставки посылки по ее ID
-
-    #     """
-    #     pass
-
-    # @abstractmethod
-    # async def insert_package_delivery_cost(
-    #     self, package_id: UUID, delivery_cost: Decimal
-    # ):
-    #     """
-    #     Добавляет в таблицу стоимость доставки
-    #     """
-    #     pass
-
     @abstractmethod
     async def bulk_update_delivery_prices(self, usd_to_rub: Decimal):
         """
@@ -60,4 +43,11 @@ class IPackageTypeRepository(ABC):
         """
         Возвращает все id типов посылок и сами типы.
         """
+        pass
+
+
+class ICurrencyRepository(ABC):
+    @abstractmethod
+    async def get_usd_to_rub_rate(self) -> Decimal | None:
+        """Получить актуальный курс USD к RUB."""
         pass

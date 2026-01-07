@@ -7,10 +7,13 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.infrastructure.sqlalchemy_folder.models import Base
+from app.settings import get_settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
+settings = get_settings()
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -27,6 +30,7 @@ target_metadata = Base.metadata
 # can be acquired:
 # my_important_option = config.get_main_option("my_important_option")
 # ... etc.
+config.set_main_option("sqlalchemy.url", str(settings.db.url))
 
 
 def run_migrations_offline() -> None:
@@ -65,6 +69,11 @@ async def run_async_migrations() -> None:
     and associate a connection with the context.
 
     """
+    section = config.get_section(config.config_ini_section, {})
+
+    url_from_config = config.get_main_option("sqlalchemy.url")
+    if url_from_config:
+        section["sqlalchemy.url"] = url_from_config
 
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
@@ -79,9 +88,28 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations in 'online' mode."""
+    """Запуск миграций в 'online' режиме."""
 
-    asyncio.run(run_async_migrations())
+    # ПРОВЕРКА: Если мы передали соединение из тестов
+    connectable = context.config.attributes.get("connection", None)
+
+    if connectable is not None:
+        # ВАЖНО: Если соединение есть, используем синхронный путь Alembic!
+        # Мы НЕ вызываем asyncio.run()
+        context.configure(connection=connectable, target_metadata=target_metadata)
+
+        with context.begin_transaction():
+            context.run_migrations()
+    else:
+        # ОБЫЧНЫЙ РЕЖИМ (не тесты)
+        import asyncio
+
+        try:
+            asyncio.run(run_async_migrations())
+        except RuntimeError:
+            # На случай, если цикл уже запущен (например, в некоторых средах)
+            # можно попробовать получить текущий цикл, но asyncio.run предпочтительнее
+            raise
 
 
 if context.is_offline_mode():

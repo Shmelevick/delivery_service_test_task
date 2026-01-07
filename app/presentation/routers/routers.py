@@ -46,7 +46,9 @@ async def create_package(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from e
 
 
-@router.get("/", response_model=list[PackageRead] | None)
+@router.get(
+    "/", response_model=list[PackageRead] | None, status_code=status.HTTP_200_OK
+)
 async def list_packages(
     pagination: PaginationDep,
     filtration: FilterDep,
@@ -57,20 +59,20 @@ async def list_packages(
     Можно добавить сортировку
     """
     if user_session is None:
-        return HTTPException(status_code=status.HTTP_404_NOT_FOUND)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
     return await package_service.get_packages_by_user_session_service(
         user_session, pagination, filtration
     )
 
 
-@router.get("/types", response_model=list[PackageType])
+@router.get("/types", response_model=list[PackageType], status_code=status.HTTP_200_OK)
 async def list_package_types(
     package_types_service: PackageTypesService = Depends(get_package_types_service),
 ):
     return await package_types_service.get_all_package_types_service()
 
 
-@router.get("/{package_id}", response_model=PackageRead)
+@router.get("/{package_id}", response_model=PackageRead, status_code=status.HTTP_200_OK)
 async def get_package_by_id(
     package_id: Annotated[UUID, Path(..., description="ID посылки в формате UUID")],
     package_service: PackageService = Depends(get_package_service),

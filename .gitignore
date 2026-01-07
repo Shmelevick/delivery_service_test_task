@@ -214,3 +214,4 @@ pyrightconfig.json
 
 celerybeat-schedule-shm
 celerybeat-schedule-wal
+.vscode/settings.json
