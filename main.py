@@ -1,11 +1,60 @@
+import os
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from loguru import logger
+from sqlalchemy import text
 
+from app.infrastructure.db import engine, get_redis_client
 from app.presentation.routers.debug import router as debug_router
 from app.presentation.routers.routers import router as package_router
 
-app = FastAPI(title="Сервис доставки")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Тестовое окружение
+    print("Окружение в lifespan:", os.getenv("APP_CONFIG__ENV"))
+
+    if os.getenv("APP_CONFIG__ENV") == "TEST_ENV":
+        logger.info("Тестовое окружение в lifespan!")
+        yield
+
+    # Продовое окружение
+    else:
+        logger.info("Запуск продового lifespan...")
+
+        # Проверка Postgres
+        try:
+            async with engine.connect() as conn:
+                db_name = await conn.scalar(text("SELECT current_database()"))
+            logger.success("Подключение к PostgreSQL установлено, имя БД: {}", db_name)
+        except Exception as e:
+            logger.critical(f"Ошибка подключения к PostgreSQL: {e}")
+            # raise  # Приложение упадет и не запустится, что правильно
+
+        # Проверка Redis
+        try:
+            redis = get_redis_client()
+            await redis.ping()  # type: ignore
+            logger.success("Подключение к Redis установлено")
+        except Exception as e:
+            logger.critical(f"Ошибка подключения к Redis: {e}")
+            # raise
+
+        yield  # Здесь приложение начинает принимать запросы
+
+        logger.info("Закрытие подключений...")
+        await engine.dispose()
+        await get_redis_client().close()
+
+
+print("Окружение перед app:", os.getenv("APP_CONFIG__ENV"))
+app = FastAPI(
+    title="Сервис доставки",
+    lifespan=lifespan,
+)
 
 app.include_router(package_router)
 app.include_router(debug_router)
