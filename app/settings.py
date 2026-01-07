@@ -1,9 +1,12 @@
+import os
+from functools import lru_cache
+
 from pydantic import BaseModel, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Postgres(BaseModel):
-    url: PostgresDsn = "postgresql+asyncpg://user:password@localhost:5433/delivery_service"  # type: ignore
+    url: str = "postgresql+asyncpg://user:password@localhost:5433/delivery_service"  # type: ignore
     echo: bool = False
     echo_pool: bool = False
     pool_size: int = 50
@@ -56,4 +59,6 @@ class Settings(BaseSettings):
     redis: RedisService = RedisService()
 
 
-settings = Settings()
+@lru_cache
+def get_settings():
+    return Settings()

@@ -32,7 +32,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
                 orm_model.package_type.id, orm_model.package_type.type_name
             ),
             content_price_usd=orm_model.content_price_usd,
-            delivery_price_rub=orm_model.delivery_price,
+            delivery_price_rub=orm_model.delivery_price_rub,
         )
 
     def _domain_to_orm(self, domain_model: IPackageFull):
