@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from loguru import logger
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.package_service import PackageService
@@ -13,6 +14,9 @@ router = APIRouter(prefix="/debug", tags=["Debug"])
 async def trigger_delivery_update(
     package_service: PackageService = Depends(get_package_service),
 ):
+    """
+    Для отладки: вычисляет стоимость всех доставок и заносит в БД
+    """
     try:
         await package_service.bulk_update_delivery_prices_service()
         return {"status": "success", "message": "Calculation triggered manually"}
@@ -23,7 +27,9 @@ async def trigger_delivery_update(
 
 @router.get("/db-name")
 async def get_db_name(session: AsyncSession = Depends(get_session)):
-    from sqlalchemy import text
+    """
+    Тест: возвращает имя БД
+    """
 
     result = await session.execute(text("SELECT current_database()"))
     res = result.scalar()

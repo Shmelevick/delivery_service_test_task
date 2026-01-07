@@ -29,7 +29,7 @@ class PackageService:
         session: UUID,
         pagination: Pagination,
         filtration: PackageFilter,
-    ):  # -> list[IPackageRead]:
+    ) -> list[IPackageFull] | None:
         return await self.package_repo.get_packages_by_user_session(
             session, pagination, filtration
         )

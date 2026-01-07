@@ -26,24 +26,21 @@ def upgrade() -> None:
         "CLOTHES", "ELECTRONICS", "OTHER", name="package_type_enum"
     )
 
-    # 2. Создаем его вручную только если его нет
     bind = op.get_bind()
     if not bind.dialect.has_type(bind, "package_type_enum"):
         package_type_enum.create(bind)
 
-    # 3. Создаем таблицу
     op.create_table(
         "package_types",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column(
             "type_name",
-            # ВАЖНО: передаем тип, но говорим НЕ создавать его автоматически
             postgresql.ENUM(
                 "CLOTHES",
                 "ELECTRONICS",
                 "OTHER",
                 name="package_type_enum",
-                create_type=False,  # <--- ЭТО РЕШИТ ПРОБЛЕМУ
+                create_type=False,
             ),
             nullable=False,
         ),

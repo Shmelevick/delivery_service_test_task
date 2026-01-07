@@ -17,7 +17,7 @@ def get_session_id_or_none(request: Request) -> UUID | None:
 
     try:
         res = UUID(session_val)
-        logger.success("Значение в куки: {}", res)
+        logger.debug("Значение в куки: {}", res)
         return res
     except (ValueError, SyntaxError, AttributeError) as e:
         logger.warning(
@@ -37,7 +37,6 @@ def get_or_create_session_id(request: Request, response: Response) -> UUID:
     Зависимость, которая достает ID сессии из кук или создает и добавляет новую.
     """
     max_age = settings.cookie.max_age
-    # logger.debug("Куки: имя - {}, свежесть: {}", cookie_name, max_age) #TODO удалить
 
     if session_id := get_session_id_or_none(request):
         return session_id

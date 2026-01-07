@@ -21,7 +21,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
     def __init__(self, db_session: AsyncSession):
         self.db_session = db_session
 
-    def _orm_to_domain(self, orm_model: PackageORM) -> IPackageFull:
+    def _orm_to_domain(self, orm_model: PackageORM) -> IPackageFull | None:
         logger.debug("ORM model: {}", orm_model)
         return IPackageFull(
             id=orm_model.id,
@@ -49,7 +49,8 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         logger.debug("stmt: {}; {}", stmt, dataclasses.asdict(package_data))
         await self.db_session.execute(stmt)
         await self.db_session.commit()
-        logger.debug("Опа!{}", package_data)
+        logger.debug("package_data: {}", package_data)
+        logger.info("Посылка добавлена в БД!", package_data)
         return package_data.id
 
     async def get_packages_by_user_session(
@@ -57,7 +58,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         user_session: UUID,
         pagination: Pagination,
         filtration: PackageFilter,
-    ):  # -> list[PackageRead] | None:
+    ) -> list[IPackageFull] | None:
         """
         Возвращает список посылок пользователя со всеми полями.
         """
@@ -89,7 +90,7 @@ class SQLAlchemyPackageRepo(IPackageRepository):
         logger.debug("orm_packages: {}", orm_packages)
         return [self._orm_to_domain(p) for p in orm_packages]
 
-    async def get_package_by_id(self, package_id: UUID):  # -> IPackageRead | None:
+    async def get_package_by_id(self, package_id: UUID) -> IPackageFull | None:
         """
         Возвращает данные о посылке по ее id.
 
@@ -99,24 +100,10 @@ class SQLAlchemyPackageRepo(IPackageRepository):
             .options(joinedload(PackageORM.package_type))
             .where(PackageORM.id == package_id)
         )
-        logger.info("stmt: {}", stmt)
+        logger.debug("stmt: {}", stmt)
         package = await self.db_session.scalar(stmt)
-        logger.info("package: {}", package)
+        logger.debug("package: {}", package)
         return self._orm_to_domain(package) if package is not None else None
-
-    # async def insert_package_delivery_cost(
-    #     self, package_id: UUID, delivery_cost: Decimal
-    # ):
-    #     """
-    #     Добавляет в таблицу стоимость доставки
-    #     """
-    #     stmt = (
-    #         update(PackageORM)
-    #         .where(PackageORM.id == package_id)
-    #         .values(delivery_price_rub=delivery_cost)
-    #         .returning(PackageORM)
-    #     )
-    #     # TODO
 
     async def bulk_update_delivery_prices(self, usd_to_rub: Decimal):
         stmt = (

@@ -34,7 +34,10 @@ async def create_package(
     """
     Возвращает id посылки
     """
-    logger.debug("Вход: {};\n {};\n {}\n", package_data, user_session, package_service)
+    logger.debug(
+        "Входные данные: {};\n {};\n {}\n", package_data, user_session, package_service
+    )
+
     try:
         package_dc = IPackageCreate(
             user_session=user_session, **package_data.model_dump()
@@ -59,17 +62,27 @@ async def list_packages(
     Можно добавить сортировку
     """
     if user_session is None:
+        logger.info("Неудачная попытка получить данные о посылках по сессии!")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    return await package_service.get_packages_by_user_session_service(
-        user_session, pagination, filtration
-    )
+
+    if (
+        result := await package_service.get_packages_by_user_session_service(
+            user_session, pagination, filtration
+        )
+    ) is not None:
+        logger.info("Выданы данные о {} посылках по сессии!", len(result))
+        return [PackageRead.model_validate(r) for r in result]
 
 
 @router.get("/types", response_model=list[PackageType], status_code=status.HTTP_200_OK)
 async def list_package_types(
     package_types_service: PackageTypesService = Depends(get_package_types_service),
 ):
-    return await package_types_service.get_all_package_types_service()
+    if (
+        result := await package_types_service.get_all_package_types_service()
+    ) is not None:
+        logger.info("Выданы данные о типах посылок!")
+        return result
 
 
 @router.get("/{package_id}", response_model=PackageRead, status_code=status.HTTP_200_OK)
@@ -78,5 +91,6 @@ async def get_package_by_id(
     package_service: PackageService = Depends(get_package_service),
 ):
     if package := await package_service.get_package_by_id_service(package_id):
+        logger.info("Выданы данные посылки по ID!")
         return package
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)

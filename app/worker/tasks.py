@@ -23,9 +23,3 @@ def calculate_parcels_del_prices():
             logger.info("Celery-task calculate_parcels_del_prices закончился успешно")
 
     asyncio.run(run())
-    # loop = asyncio.new_event_loop()
-    # asyncio.set_event_loop(loop)
-    # try:
-    #     loop.run_until_complete(run())
-    # finally:
-    #     loop.close()

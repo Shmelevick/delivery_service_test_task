@@ -1,4 +1,5 @@
 import os
+import sys
 from contextlib import asynccontextmanager
 
 import uvicorn
@@ -10,12 +11,15 @@ from sqlalchemy import text
 from app.infrastructure.db import engine, get_redis_client
 from app.presentation.routers.debug import router as debug_router
 from app.presentation.routers.routers import router as package_router
+from app.settings import get_settings
+
+settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Тестовое окружение
-    print("Окружение в lifespan:", os.getenv("APP_CONFIG__ENV"))
+    logger.debug("Окружение в lifespan:{}", os.getenv("APP_CONFIG__ENV"))
 
     if os.getenv("APP_CONFIG__ENV") == "TEST_ENV":
         logger.info("Тестовое окружение в lifespan!")
@@ -50,7 +54,21 @@ async def lifespan(app: FastAPI):
         await get_redis_client().close()
 
 
-print("Окружение перед app:", os.getenv("APP_CONFIG__ENV"))
+def setup_logging():
+    logger.remove()
+    # Настраиваем формат и уровень
+    logger.add(
+        sys.stderr,
+        level=settings.log.level,
+        format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
+    )
+
+
+setup_logging()
+
+
+logger.debug("Окружение перед app:{}", os.getenv("APP_CONFIG__ENV"))
+
 app = FastAPI(
     title="Сервис доставки",
     lifespan=lifespan,

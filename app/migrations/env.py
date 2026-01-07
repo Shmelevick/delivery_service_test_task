@@ -90,25 +90,19 @@ async def run_async_migrations() -> None:
 def run_migrations_online() -> None:
     """Запуск миграций в 'online' режиме."""
 
-    # ПРОВЕРКА: Если мы передали соединение из тестов
     connectable = context.config.attributes.get("connection", None)
 
     if connectable is not None:
-        # ВАЖНО: Если соединение есть, используем синхронный путь Alembic!
-        # Мы НЕ вызываем asyncio.run()
         context.configure(connection=connectable, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()
     else:
-        # ОБЫЧНЫЙ РЕЖИМ (не тесты)
         import asyncio
 
         try:
             asyncio.run(run_async_migrations())
         except RuntimeError:
-            # На случай, если цикл уже запущен (например, в некоторых средах)
-            # можно попробовать получить текущий цикл, но asyncio.run предпочтительнее
             raise
 
 

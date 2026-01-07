@@ -68,8 +68,6 @@ class TestCreatePackage:
         response = client.post("/packages", json=get_package_create_data)
 
         assert response.status_code == status.HTTP_201_CREATED
-        # В этой версии сервера кука может не возвращаться, если она уже есть,
-        # но мы можем проверить это в БД (интеграционно)
 
     def test_create_package_invalid_data(self, client):
         """

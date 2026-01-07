@@ -1,5 +1,6 @@
 import os
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import BaseModel, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -44,9 +45,13 @@ class RedisService(BaseModel):
     decode_responses: bool = True
 
 
+class Log(BaseModel):
+    level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env",),  # TODO add base dir
+        env_file=(".env",),
         case_sensitive=False,
         env_nested_delimiter="__",
         env_prefix="APP_CONFIG__",
@@ -57,6 +62,7 @@ class Settings(BaseSettings):
     celery: CeleryService = CeleryService()
     ex_api: ExchangeAPI = ExchangeAPI()
     redis: RedisService = RedisService()
+    log: Log = Log()
 
 
 @lru_cache
