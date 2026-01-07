@@ -127,4 +127,4 @@ class TestPackageRead:
         }
 
         package = PackageRead.model_validate(data)
-        assert package.delivery_price_rub is None
+        assert package.delivery_price_rub == "Не рассчитано"
