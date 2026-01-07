@@ -1,12 +1,9 @@
 from contextlib import asynccontextmanager
-from functools import partial
 from typing import AsyncGenerator
 
-from fastapi import Depends
 from redis.asyncio import Redis
 from sqlalchemy import NullPool
 from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,

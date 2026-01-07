@@ -1,20 +1,14 @@
-import asyncio
 import os
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from pydantic import PostgresDsn
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.orm import sessionmaker
-from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 from testcontainers.postgres import PostgresContainer
 
-import app.infrastructure.db as db_module
 from app.infrastructure.db import get_session
-from app.infrastructure.sqlalchemy_folder.models import Base
 
 
 @pytest.fixture(scope="session", autouse=True)

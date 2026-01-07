@@ -1,10 +1,7 @@
-from uuid import UUID, uuid4
+from uuid import uuid4
 
-import pytest
-from fastapi import HTTPException
 
 from app.settings import get_settings
-from main import app
 
 settings = get_settings()
 

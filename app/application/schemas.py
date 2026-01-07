@@ -4,7 +4,7 @@
 """
 
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import AfterValidator, AliasPath, BaseModel, ConfigDict, Field

@@ -1,10 +1,7 @@
 import asyncio
-from contextlib import asynccontextmanager
 
 from loguru import logger
 
-from app.application import package_service
-from app.infrastructure.db import get_session
 from app.infrastructure.redis_folder.currency_api import get_redis_repo
 from app.infrastructure.sqlalchemy_folder.package_repository import (
     SQLAlchemyPackageRepo,
