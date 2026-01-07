@@ -6,7 +6,9 @@ from redis.asyncio import Redis
 
 from app.domain.repositories import ICurrencyRepository
 from app.infrastructure.db import get_redis_client
-from app.settings import settings
+from app.settings import get_settings
+
+settings = get_settings()
 
 
 class RedisCurrencyProvider(ICurrencyRepository):
@@ -65,5 +67,5 @@ class RedisCurrencyProvider(ICurrencyRepository):
 
 
 async def get_redis_repo() -> RedisCurrencyProvider:
-    client = await get_redis_client()
+    client = get_redis_client()
     return RedisCurrencyProvider(client)

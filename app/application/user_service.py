@@ -3,7 +3,9 @@ from uuid import UUID, uuid4
 from fastapi import Request, Response
 from loguru import logger
 
-from app.settings import settings
+from app.settings import get_settings
+
+settings = get_settings()
 
 COOKIE_NAME = settings.cookie.session_cookie_name
 

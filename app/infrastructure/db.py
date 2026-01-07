@@ -13,12 +13,15 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
-from app.settings import settings
+from app.settings import get_settings
+
+settings = get_settings()
+
 
 # Redis
 
 
-async def get_redis_client() -> Redis:
+def get_redis_client() -> Redis:
     return Redis(
         host=settings.redis.host,
         port=settings.redis.port,
