@@ -18,9 +18,11 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Тестовое окружение
     logger.debug("Окружение в lifespan:{}", os.getenv("APP_CONFIG__ENV"))
+    logger.debug("URL postgres:{}", settings.db.url)
+    logger.debug("Redis_host:{}", settings.redis.host)
 
+    # Тестовое окружение
     if os.getenv("APP_CONFIG__ENV") == "TEST_ENV":
         logger.info("Тестовое окружение в lifespan!")
         yield
@@ -31,16 +33,19 @@ async def lifespan(app: FastAPI):
 
         # Проверка Postgres
         try:
+            logger.info(f"Engine пытается подключиться к: {engine.url}")
             async with engine.connect() as conn:
                 db_name = await conn.scalar(text("SELECT current_database()"))
             logger.success("Подключение к PostgreSQL установлено, имя БД: {}", db_name)
         except Exception as e:
-            logger.critical(f"Ошибка подключения к PostgreSQL: {e}")
-            # raise  # Приложение упадет и не запустится, что правильно
+            logger.critical(f"Ошибка подключения к PostgreSQL: {e}. ")
 
         # Проверка Redis
         try:
             redis = get_redis_client()
+            logger.info(
+                f"Redis пытается подключиться к: {redis.connection_pool.connection_kwargs.get('host')}:{redis.connection_pool.connection_kwargs.get('port')}"
+            )
             await redis.ping()  # type: ignore
             logger.success("Подключение к Redis установлено")
         except Exception as e:
@@ -118,4 +123,4 @@ async def read_root():
 
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", reload=True)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
