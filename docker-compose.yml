@@ -1,10 +1,79 @@
 services:
+  app:
+    build: .
+    container_name: delivery_app
+    command: sh -c "alembic upgrade head && python main.py"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APP_CONFIG__DB__URL=postgresql+asyncpg://user:password@pg:5432/delivery_service
+      - APP_CONFIG__REDIS__HOST=redis
+    ports:
+      - "8000:8000"
+    depends_on:
+      pg:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - delivery_net
+
+  worker:
+    build: .
+    container_name: delivery_worker
+    command: celery -A app.worker.celery_app worker --loglevel=info
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APP_CONFIG__DB__URL=postgresql+asyncpg://user:password@pg:5432/delivery_service
+      - APP_CONFIG__REDIS__HOST=redis
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      pg:
+        condition: service_healthy
+    networks:
+      - delivery_net
+
+  beat:
+    build: .
+    container_name: delivery_beat
+    command: celery -A app.worker.celery_app beat --loglevel=info
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APP_CONFIG__DB__URL=postgresql+asyncpg://user:password@pg:5432/delivery_service
+      - APP_CONFIG__REDIS__HOST=redis
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - delivery_net
+
+  flower:
+    build: .
+    container_name: delivery_flower
+    command: celery -A app.worker.celery_app flower --port=5555
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "5555:5555"
+    networks:
+      - delivery_net
+
   redis:
     image: redis:8-alpine
     ports:
-      - "6377:6379"
+      - "6379:6379"
     volumes:
       - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - delivery_net
 
   pg:
     image: postgres:17
@@ -13,9 +82,16 @@ services:
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d delivery_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - delivery_net
 
   rabbitmq:
     image: rabbitmq:4-management-alpine
@@ -29,8 +105,20 @@ services:
       RABBITMQ_DEFAULT_PASS: "guest"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - delivery_net
 
 volumes:
   redis-data:
   pg-data:
   rabbitmq-data:
+  celery_data:
+
+networks:
+  delivery_net:
+    driver: bridge
