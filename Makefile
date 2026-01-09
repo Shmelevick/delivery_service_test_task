@@ -1,5 +1,44 @@
-.PHONY: run-all stop-all worker beat flower api
+.PHONY: up down start stop run-all stop-all worker beat flower api
 
+up:
+	docker-compose up --build -d
+
+stop:
+	docker-compose stop
+
+start:
+	docker-compose start
+
+down:
+	docker-compose down
+
+
+# Тесты
+
+.PHONY: test test-unit test-integration
+
+# Запуск всех тестов
+test: test-unit test-integration
+
+# Только юниты
+test-unit:
+	uv run pytest tests/unit
+
+# Только интеграционные
+test-integration:
+	uv run pytest tests/intergration
+
+# Запуск тестов с подробным выводом и без захвата логов (удобно для отладки)
+test-debug:
+	uv run pytest -s -v tests/
+
+
+ruff import:
+	ruff check . --select F401 --fix
+
+
+
+# ⚠️ Для разработки (без Docker)
 # Отдельные команды
 worker:
 	uv run celery -A app.worker.celery_app worker --loglevel=info
@@ -33,27 +72,3 @@ stop-all:
 	-pkill -f "main.py"
 	-fuser -k 8000/tcp
 	-fuser -k 5555/tcp
-
-
-# Тесты
-
-.PHONY: test test-unit test-integration
-
-# Запуск всех тестов
-test: test-unit test-integration
-
-# Только юниты
-test-unit:
-	uv run pytest tests/unit
-
-# Только интеграционные
-test-integration:
-	uv run pytest tests/intergration
-
-# Запуск тестов с подробным выводом и без захвата логов (удобно для отладки)
-test-debug:
-	uv run pytest -s -v tests/
-
-
-ruff import:
-	ruff check . --select F401 --fix
