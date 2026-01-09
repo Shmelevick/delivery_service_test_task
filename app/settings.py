@@ -1,3 +1,4 @@
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -6,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Postgres(BaseModel):
-    url: str = "postgresql+asyncpg://user:password@localhost:5433/delivery_service"  # type: ignore
+    url: str = "postgresql+asyncpg://user:password@localhost:5432/delivery_service"  # type: ignore
     echo: bool = False
     echo_pool: bool = False
     pool_size: int = 50
@@ -27,7 +28,7 @@ class Cookie(BaseModel):
 
 
 class CeleryService(BaseModel):
-    celery_broker_url: str = "amqp://guest:guest@localhost:5672//"
+    celery_broker_url: str = "amqp://guest:guest@rabbitmq:5672//"
     beat_schedule: int = 5 * 60  # 5 минут
 
 
@@ -50,7 +51,7 @@ class Log(BaseModel):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env",),
+        # env_file=(".env",),
         case_sensitive=False,
         env_nested_delimiter="__",
         env_prefix="APP_CONFIG__",
