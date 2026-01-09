@@ -19,6 +19,7 @@ settings = get_settings()
 
 
 def get_redis_client() -> Redis:
+    settings = get_settings()
     return Redis(
         host=settings.redis.host,
         port=settings.redis.port,
